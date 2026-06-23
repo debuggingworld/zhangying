@@ -231,7 +231,7 @@ body.role-viewer #lbDelete{display:none !important}
   <div class="spacer"></div>
   <select class="btn" id="selFilter">
     <option value="all">全部</option>
-    <option value="image">影像</option>
+    <option value="image">图片</option>
     <option value="video">视频</option>
   </select>
   <select class="btn" id="selSort">
@@ -316,9 +316,10 @@ body.role-viewer #lbDelete{display:none !important}
       return;
     }
     sentinelObserver.observe(sentinel);
-    loadMore();
   }
-  (function setupAuth(){
+  var authReady=false;
+  function setupAuth(){
+    if(authReady)return;authReady=true;
     var authEl=document.getElementById('auth');
     var inp=document.getElementById('authInput');
     var btn=document.getElementById('authSubmit');
@@ -335,7 +336,7 @@ body.role-viewer #lbDelete{display:none !important}
       btn.addEventListener('click',tryLogin);
       inp.addEventListener('keydown',function(e){if(e.key==='Enter')tryLogin();});
     }
-  })();
+  }
 
 
   var IMG=/\.(jpe?g|png|gif|webp|bmp|heic|heif|tiff?|avif)$/i;
@@ -420,9 +421,9 @@ body.role-viewer #lbDelete{display:none !important}
     var ph=document.createElement('div');ph.className='ph';card.appendChild(ph);
     if(t==='video'){var pi=document.createElement('div');pi.className='play-icon';card.appendChild(pi);}
     var badge=document.createElement('div');badge.className='badge';
-    badge.textContent=t==='video'?'影像':'图';
+    badge.textContent=t==='video'?'视频':'图';
     if(t==='other')badge.textContent='文件';
-    card.appendChild(badge);
+    if(state.filter==='all')card.appendChild(badge);
     var nm=document.createElement('div');nm.className='name';nm.textContent=it.name.split('/').pop();card.appendChild(nm);
     card.addEventListener('click',function(){openLightboxByKey(it.name);});
     return card;
@@ -496,31 +497,14 @@ body.role-viewer #lbDelete{display:none !important}
     ensureClient().listV2({'max-keys':12,continuationToken:state.contToken||undefined,prefix:''}).then(function(res){
       var objs=res.objects||[];
       objs.forEach(function(o){if(!o.name.endsWith('/'))state.items.push({name:o.name,size:o.size,lastModified:o.lastModified});});
-      state.contToken=res.continuationToken||null;
-      state.end=!res.isTruncated;
-      appendNewCards(objs);
+      state.contToken=res.nextContinuationToken||null;
+      state.end=!res.isTruncated&&!state.contToken;
+      renderAll();
       state.loading=false;
       toggleEmpty();
-      if(!state.end){sentinel.textContent='— 上滑加载更多 —';}
+      if(!state.end){sentinel.textContent='— 上滑加载更多 —';sentinel.style.display='flex';}
       else{sentinel.style.display='none';}
     }).catch(function(e){state.loading=false;sentinel.textContent='— 加载失败 —';toast('列举失败：'+(e.message||e));});
-  }
-
-  function appendNewCards(objs){
-    var v=viewItems();
-    objs.forEach(function(o){
-      if(o.name.endsWith('/'))return;
-      var t=typeOf(o.name);
-      if(state.filter!=='all'&&(state.filter!==t))return;
-      var it={name:o.name,size:o.size,lastModified:o.lastModified};
-      // idx in view — rebuild order on sort change is handled in renderAll; here we just append by current view
-      var idx=v.indexOf(it);
-      var card=buildCard(it,v.length);
-      // simple append; sort order across pages is best-effort
-      grid.appendChild(card);
-      cardObserver.observe(card);
-      v.push(it);
-    });
   }
 
   // lightbox
@@ -766,6 +750,7 @@ body.role-viewer #lbDelete{display:none !important}
   window.addEventListener('drop',function(e){e.preventDefault();dragCount=0;dropOverlay.classList.remove('show');if(e.dataTransfer&&e.dataTransfer.files)handleFiles(e.dataTransfer.files);});
 
   // init handled by startApp() after auth gate
+  setupAuth();
 })();
 </script>
 </body>
