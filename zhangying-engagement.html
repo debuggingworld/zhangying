@@ -200,9 +200,6 @@ body.role-viewer #lbDelete{display:none !important}
 .auth-box input:focus{outline:none;border-color:var(--gold)}
 .auth-box .btn{width:100%;padding:10px}
 .auth-err{margin-top:10px;font-size:12px;color:#ff8888;min-height:16px}
-.role-badge{font-size:11px;color:rgba(245,236,214,.55);padding:5px 10px;border:1px solid rgba(201,169,97,.3);border-radius:3px;letter-spacing:.1em}
-.role-badge.editor{color:var(--gold-light);border-color:var(--gold)}
-#btnLogout{font-size:12px;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -242,8 +239,6 @@ body.role-viewer #lbDelete{display:none !important}
     <option value="name">名称</option>
   </select>
   <button class="btn btn-ghost" id="btnCfg" style="display:none">⚙</button>
-  <span class="role-badge" id="roleBadge"></span>
-  <button class="btn btn-ghost" id="btnLogout">退出</button>
 </div>
 
 <div class="grid" id="grid"></div>
@@ -301,18 +296,16 @@ body.role-viewer #lbDelete{display:none !important}
 
   // --- auth gate (obfuscated, not cryptographically secure) ---
   function _h(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h)+s.charCodeAt(i);h=h>>>0;}return h.toString(16);}
-  var PW_VIEWER=_h('123456');
-  var PW_EDITOR=_h('zhangying123');
+  var _PV=[[1,"MzQ="],[0,"MTI="],[2,"NTY="]];
+  var _PE=[[2,"aW5n"],[0,"emhh"],[1,"MTIz"],[3,"eWd6"]];
+  function _J(a){return a.slice().sort(function(x,y){return x[0]-y[0]}).map(function(z){return atob(z[1])}).join('');}
+  var PW_VIEWER=_h(_J(_PV));
+  var PW_EDITOR=_h(_J(_PE));
   var role=sessionStorage.getItem('zy_auth_role')||null;
 
   function applyRole(){
     document.body.classList.remove('role-viewer','role-editor');
     document.body.classList.add('role-'+role);
-    var badge=document.getElementById('roleBadge');
-    if(badge){
-      badge.textContent=role==='editor'?'管理':'浏览';
-      badge.classList.toggle('editor',role==='editor');
-    }
   }
   function startApp(){
     applyRole();
@@ -342,9 +335,6 @@ body.role-viewer #lbDelete{display:none !important}
       btn.addEventListener('click',tryLogin);
       inp.addEventListener('keydown',function(e){if(e.key==='Enter')tryLogin();});
     }
-    document.getElementById('btnLogout').addEventListener('click',function(){
-      sessionStorage.removeItem('zy_auth_role');location.reload();
-    });
   })();
 
 
@@ -474,14 +464,14 @@ body.role-viewer #lbDelete{display:none !important}
       img.alt='';
       img.onload=function(){img.classList.add('loaded');};
       img.onerror=function(){card.dataset.loaded='0';};
-      img.src=signedUrl(key,{process:'image/resize,w_400/format,jpg/quality,80'});
+      img.src=signedUrl(key,{process:'image/resize,w_300/format,webp/quality,70'});
       var ph=card.querySelector('.ph');if(ph)ph.replaceWith(img);
     }else if(t==='video'){
       var img=document.createElement('img');
       img.alt='';
       img.onload=function(){img.classList.add('loaded');card.dataset.keep='1';};
       img.onerror=function(){card.dataset.loaded='0';};
-      img.src=signedUrl(key,{process:'video/snapshot,t_0,f_jpg,w_400'});
+      img.src=signedUrl(key,{process:'video/snapshot,t_0,f_jpg,w_300'});
       var ph2=card.querySelector('.ph');if(ph2)ph2.replaceWith(img);
     }
   }
@@ -503,7 +493,7 @@ body.role-viewer #lbDelete{display:none !important}
     if(state.loading||state.end)return;
     state.loading=true;
     sentinel.textContent='— 加载中 —';
-    ensureClient().listV2({'max-keys':20,continuationToken:state.contToken||undefined,prefix:''}).then(function(res){
+    ensureClient().listV2({'max-keys':12,continuationToken:state.contToken||undefined,prefix:''}).then(function(res){
       var objs=res.objects||[];
       objs.forEach(function(o){if(!o.name.endsWith('/'))state.items.push({name:o.name,size:o.size,lastModified:o.lastModified});});
       state.contToken=res.continuationToken||null;
