@@ -297,7 +297,7 @@ body.role-viewer #lbDelete{display:none !important}
   // --- auth gate (obfuscated, not cryptographically secure) ---
   function _h(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h)+s.charCodeAt(i);h=h>>>0;}return h.toString(16);}
   var _PV=[[1,"MzQ="],[0,"MTI="],[2,"NTY="]];
-  var _PE=[[2,"aW5n"],[0,"emhh"],[1,"MTIz"],[3,"eWd6"]];
+  var _PE=[[1,"bmd5"],[0,"emhh"],[3,"MTIz"],[2,"aW5n"]];
   function _J(a){return a.slice().sort(function(x,y){return x[0]-y[0]}).map(function(z){return atob(z[1])}).join('');}
   var PW_VIEWER=_h(_J(_PV));
   var PW_EDITOR=_h(_J(_PE));
