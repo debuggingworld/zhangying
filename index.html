@@ -461,14 +461,14 @@ body.role-viewer #lbDelete{display:none !important}
     card.dataset.loaded='1';
     var key=card.dataset.key,t=card.dataset.type;
     if(t==='image'){
-      var img=document.createElement('img');
+      var img=document.createElement('img');img.crossOrigin='anonymous';
       img.alt='';
       img.onload=function(){img.classList.add('loaded');};
       img.onerror=function(){card.dataset.loaded='0';};
       img.src=signedUrl(key,{process:'image/resize,w_300/format,webp/quality,70'});
       var ph=card.querySelector('.ph');if(ph)ph.replaceWith(img);
     }else if(t==='video'){
-      var img=document.createElement('img');
+      var img=document.createElement('img');img.crossOrigin='anonymous';
       img.alt='';
       img.onload=function(){img.classList.add('loaded');card.dataset.keep='1';};
       img.onerror=function(){card.dataset.loaded='0';};
@@ -530,7 +530,7 @@ body.role-viewer #lbDelete{display:none !important}
     lbFrame.innerHTML='';
     lbFrame.style.cursor='';
     if(t==='image'){
-      var img=document.createElement('img');
+      var img=document.createElement('img');img.crossOrigin='anonymous';
       img.draggable=false;
       img.style.cursor='zoom-in';
       img.style.transform='translate(0,0) scale(1)';
@@ -623,7 +623,7 @@ body.role-viewer #lbDelete{display:none !important}
       img.src=signedUrl(it.name);
       lbFrame.appendChild(img);
     }else if(t==='video'){
-      var vid=document.createElement('video');
+      var vid=document.createElement('video');vid.crossOrigin='anonymous';
       vid.controls=true;vid.autoplay=true;vid.playsInline=true;
       vid.preload='auto';
       vid.style.maxWidth='100%';vid.style.maxHeight='74vh';
